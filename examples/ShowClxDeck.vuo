@@ -1,0 +1,87 @@
+/**
+ * @file
+ * @brief Show CLX Deck
+ * Shows deck 1 from a Clockworks CLX sender: the track, its timecode, tempo and position in bars, the leader deck, beats and bars as they pass, and the track's waveform with a playhead.
+ *
+ * Set the Deck inputs to 0 to follow the leader deck instead.
+ *
+ * @lastSavedInVuoVersion 2.5.0
+ * @license This composition may be modified and distributed under the terms of the Apache License 2.0.
+ * @see This is a Vuo Composition source code file.  See https://vuo.org for further information.
+ */
+
+digraph G
+{
+FireOnDisplayRefresh [type="vuo.event.fireOnDisplayRefresh" version="1.0.0" label="Fire on Display Refresh|<refresh>refresh\l|<requestedFrame>requestedFrame\r" pos="-420,120" fillcolor="lime" _requestedFrame_eventThrottling="drop"];
+CheckCLXDeck [type="clockworks.clx.deck" version="1.0.0" label="Check CLX Deck|<refresh>refresh\l|<deck>deck\l|<framesPerSecond>framesPerSecond\l|<port>port\l|<multicast>multicast\l|<title>title\r|<artist>artist\r|<isPlaying>isPlaying\r|<position>position\r|<progress>progress\r|<length>length\r|<bpm>bpm\r|<bars>bars\r|<timecode>timecode\r" pos="-195,120" fillcolor="orange" _deck="1" _framesPerSecond="30" _port="3650" _multicast="false"];
+CheckCLXLeader [type="clockworks.clx.leader" version="1.0.0" label="Check CLX Leader|<refresh>refresh\l|<port>port\l|<multicast>multicast\l|<leaderDeck>leaderDeck\r" pos="-195,450" fillcolor="orange" _port="3650" _multicast="false"];
+MakeCLXWaveformImage [type="clockworks.clx.waveform" version="1.0.0" label="Make CLX Waveform Image|<refresh>refresh\l|<deck>deck\l|<width>width\l|<height>height\l|<useTrackColors>useTrackColors\l|<color>color\l|<port>port\l|<multicast>multicast\l|<image>image\r" pos="-195,600" fillcolor="orange" _deck="1" _width="1024" _height="128" _useTrackColors="true" _color="\{\"r\":1,\"g\":1,\"b\":1,\"a\":1\}" _port="3650" _multicast="false"];
+ReceiveCLXBeats [type="clockworks.clx.receive.beats" version="1.0.0" label="Receive CLX Beats|<refresh>refresh\l|<deck>deck\l|<port>port\l|<multicast>multicast\l|<beat>beat\r|<bar>bar\r" pos="-195,-90" fillcolor="lime" _deck="1" _port="3650" _multicast="false" _beat_eventThrottling="enqueue" _bar_eventThrottling="enqueue"];
+
+MakeTitleList [type="vuo.list.make.2.VuoText" version="2.0.0" label="Make List|<refresh>refresh\l|<1>1\l|<2>2\l|<list>list\r" pos="105,120"];
+AppendTitle [type="vuo.text.append" version="1.2.0" label="Append Texts|<refresh>refresh\l|<texts>texts\l|<separator>separator\l|<includeEmptyParts>includeEmptyParts\l|<compositeText>compositeText\r" pos="165,120" _separator="\"  ·  \"" _includeEmptyParts="false"];
+TitleLayer [type="vuo.layer.make.text2" version="2.0.0" label="Make Text Layer|<refresh>refresh\l|<text>text\l|<font>font\l|<anchor>anchor\l|<center>center\l|<rotation>rotation\l|<wrapWidth>wrapWidth\l|<opacity>opacity\l|<layer>layer\r" pos="390,120" _font="\{\"fontName\":\"Avenir-Heavy\",\"pointSize\":30,\"underline\":false,\"color\":\{\"r\":1,\"g\":1,\"b\":1,\"a\":1\},\"alignment\":\"center\",\"characterSpacing\":1,\"lineSpacing\":1\}" _anchor="\{\"horizontalAlignment\":\"center\",\"verticalAlignment\":\"center\"\}" _center="\{\"x\":0.0,\"y\":0.52\}" _wrapWidth="1.8" _opacity="1.0"];
+
+TimecodeLayer [type="vuo.layer.make.text2" version="2.0.0" label="Make Text Layer|<refresh>refresh\l|<text>text\l|<font>font\l|<anchor>anchor\l|<center>center\l|<rotation>rotation\l|<wrapWidth>wrapWidth\l|<opacity>opacity\l|<layer>layer\r" pos="390,270" _font="\{\"fontName\":\"Menlo-Bold\",\"pointSize\":96,\"underline\":false,\"color\":\{\"r\":0.35,\"g\":0.85,\"b\":1,\"a\":1\},\"alignment\":\"center\",\"characterSpacing\":1,\"lineSpacing\":1\}" _anchor="\{\"horizontalAlignment\":\"center\",\"verticalAlignment\":\"center\"\}" _center="\{\"x\":0.0,\"y\":0.27\}" _wrapWidth="Infinity" _opacity="1.0"];
+
+FormatBpm [type="vuo.text.format.number" version="1.1.0" label="Format Number|<refresh>refresh\l|<value>value\l|<format>format\l|<minimumIntegerDigits>minimumIntegerDigits\l|<minimumDecimalPlaces>minimumDecimalPlaces\l|<decimalPlaces>decimalPlaces\l|<showThousandSeparator>showThousandSeparator\l|<text>text\r" pos="105,330" _format="\"decimal\"" _minimumIntegerDigits="1" _minimumDecimalPlaces="2" _decimalPlaces="2" _showThousandSeparator="false"];
+FormatBars [type="vuo.text.format.number" version="1.1.0" label="Format Number|<refresh>refresh\l|<value>value\l|<format>format\l|<minimumIntegerDigits>minimumIntegerDigits\l|<minimumDecimalPlaces>minimumDecimalPlaces\l|<decimalPlaces>decimalPlaces\l|<showThousandSeparator>showThousandSeparator\l|<text>text\r" pos="105,390" _format="\"decimal\"" _minimumIntegerDigits="1" _minimumDecimalPlaces="2" _decimalPlaces="2" _showThousandSeparator="false"];
+LeaderText [type="vuo.type.integer.text" version="1.0.1" label="Convert Integer to Text|<refresh>refresh\l|<integer>integer\l|<text>text\r" pos="105,450"];
+MakeInfoList [type="vuo.list.make.6.VuoText" version="2.0.0" label="Make List|<refresh>refresh\l|<1>1\l|<2>2\l|<3>3\l|<4>4\l|<5>5\l|<6>6\l|<list>list\r" pos="285,360" _2="\" BPM      Bar \"" _4="\"      Leader deck \""];
+AppendInfo [type="vuo.text.append" version="1.2.0" label="Append Texts|<refresh>refresh\l|<texts>texts\l|<separator>separator\l|<includeEmptyParts>includeEmptyParts\l|<compositeText>compositeText\r" pos="345,360" _includeEmptyParts="true"];
+InfoLayer [type="vuo.layer.make.text2" version="2.0.0" label="Make Text Layer|<refresh>refresh\l|<text>text\l|<font>font\l|<anchor>anchor\l|<center>center\l|<rotation>rotation\l|<wrapWidth>wrapWidth\l|<opacity>opacity\l|<layer>layer\r" pos="570,360" _font="\{\"fontName\":\"Avenir-Medium\",\"pointSize\":28,\"underline\":false,\"color\":\{\"r\":1,\"g\":1,\"b\":1,\"a\":1\},\"alignment\":\"center\",\"characterSpacing\":1,\"lineSpacing\":1\}" _anchor="\{\"horizontalAlignment\":\"center\",\"verticalAlignment\":\"center\"\}" _center="\{\"x\":0.0,\"y\":0.08\}" _wrapWidth="Infinity" _opacity="1.0"];
+
+BeatText [type="vuo.type.integer.text" version="1.0.1" label="Convert Integer to Text|<refresh>refresh\l|<integer>integer\l|<text>text\r" pos="105,-120"];
+BarText [type="vuo.type.integer.text" version="1.0.1" label="Convert Integer to Text|<refresh>refresh\l|<integer>integer\l|<text>text\r" pos="105,-60"];
+MakeBeatList [type="vuo.list.make.4.VuoText" version="2.0.0" label="Make List|<refresh>refresh\l|<1>1\l|<2>2\l|<3>3\l|<4>4\l|<list>list\r" pos="285,-90" _1="\"Beat \"" _3="\" of 4      Bar \""];
+AppendBeat [type="vuo.text.append" version="1.2.0" label="Append Texts|<refresh>refresh\l|<texts>texts\l|<separator>separator\l|<includeEmptyParts>includeEmptyParts\l|<compositeText>compositeText\r" pos="345,-90" _includeEmptyParts="true"];
+BeatLayer [type="vuo.layer.make.text2" version="2.0.0" label="Make Text Layer|<refresh>refresh\l|<text>text\l|<font>font\l|<anchor>anchor\l|<center>center\l|<rotation>rotation\l|<wrapWidth>wrapWidth\l|<opacity>opacity\l|<layer>layer\r" pos="570,-90" _font="\{\"fontName\":\"Avenir-Black\",\"pointSize\":36,\"underline\":false,\"color\":\{\"r\":1,\"g\":0.8,\"b\":0.2,\"a\":1\},\"alignment\":\"center\",\"characterSpacing\":1,\"lineSpacing\":1\}" _anchor="\{\"horizontalAlignment\":\"center\",\"verticalAlignment\":\"center\"\}" _center="\{\"x\":0.0,\"y\":-0.08\}" _wrapWidth="Infinity" _opacity="1.0"];
+
+WaveformLayer [type="vuo.layer.make.scaled" version="3.1.0" label="Make Image Layer|<refresh>refresh\l|<image>image\l|<anchor>anchor\l|<center>center\l|<rotation>rotation\l|<width>width\l|<fixed>fixed\l|<opacity>opacity\l|<layer>layer\r" pos="390,600" _anchor="\{\"horizontalAlignment\":\"center\",\"verticalAlignment\":\"center\"\}" _center="\{\"x\":0.0,\"y\":-0.38\}" _rotation="0.0" _width="1.8" _fixed="\"horizontal\"" _opacity="1.0"];
+PlayheadX [type="vuo.math.scale" version="2.0.0" label="Scale|<refresh>refresh\l|<value>value\l|<start>start\l|<end>end\l|<scaledStart>scaledStart\l|<scaledEnd>scaledEnd\l|<limitToRange>limitToRange\l|<scaledValue>scaledValue\r" pos="105,720" _start="0.0" _end="1.0" _scaledStart="-0.9" _scaledEnd="0.9" _limitToRange="true"];
+PlayheadPoint [type="vuo.point.make.VuoPoint2d" version="2.0.0" label="Make 2D Point|<refresh>refresh\l|<x>x\l|<y>y\l|<point>point\r" pos="285,720" _y="-0.38"];
+PlayheadLayer [type="vuo.layer.make.rect" version="1.0.0" label="Make Rectangle Layer|<refresh>refresh\l|<color>color\l|<anchor>anchor\l|<center>center\l|<rotation>rotation\l|<width>width\l|<height>height\l|<sharpness>sharpness\l|<roundness>roundness\l|<opacity>opacity\l|<layer>layer\r" pos="450,720" _color="\{\"r\":1,\"g\":0.25,\"b\":0.25,\"a\":1\}" _anchor="\{\"horizontalAlignment\":\"center\",\"verticalAlignment\":\"center\"\}" _rotation="0.0" _width="0.006" _height="0.28" _sharpness="1.0" _roundness="0.0" _opacity="1.0"];
+
+MakeLayerList [type="vuo.list.make.6.VuoLayer" version="2.0.0" label="Make List|<refresh>refresh\l|<1>1\l|<2>2\l|<3>3\l|<4>4\l|<5>5\l|<6>6\l|<list>list\r" pos="779,315" fillcolor="blue"];
+RenderLayersToWindow [type="vuo.layer.render.window2" version="3.1.0" label="Render Layers to Window|<refresh>refresh\l|<layers>layers\l|<background>background\l|<multisampling>multisampling\l|<setWindowDescription>setWindowDescription\l|<updatedWindow>updatedWindow\r" pos="825,315" fillcolor="blue" _background="\"#000f\"" _multisampling="\"4\"" _updatedWindow_eventThrottling="enqueue"];
+
+FireOnDisplayRefresh:requestedFrame -> CheckCLXDeck:refresh;
+FireOnDisplayRefresh:requestedFrame -> CheckCLXLeader:refresh;
+FireOnDisplayRefresh:requestedFrame -> MakeCLXWaveformImage:refresh;
+
+CheckCLXDeck:title -> MakeTitleList:1;
+CheckCLXDeck:artist -> MakeTitleList:2;
+MakeTitleList:list -> AppendTitle:texts;
+AppendTitle:compositeText -> TitleLayer:text;
+
+CheckCLXDeck:timecode -> TimecodeLayer:text;
+
+CheckCLXDeck:bpm -> FormatBpm:value;
+CheckCLXDeck:bars -> FormatBars:value;
+CheckCLXLeader:leaderDeck -> LeaderText:integer;
+FormatBpm:text -> MakeInfoList:1;
+FormatBars:text -> MakeInfoList:3;
+LeaderText:text -> MakeInfoList:5;
+MakeInfoList:list -> AppendInfo:texts;
+AppendInfo:compositeText -> InfoLayer:text;
+
+ReceiveCLXBeats:beat -> BeatText:integer;
+ReceiveCLXBeats:bar -> BarText:integer;
+BeatText:text -> MakeBeatList:2;
+BarText:text -> MakeBeatList:4;
+MakeBeatList:list -> AppendBeat:texts;
+AppendBeat:compositeText -> BeatLayer:text;
+
+MakeCLXWaveformImage:image -> WaveformLayer:image;
+CheckCLXDeck:progress -> PlayheadX:value;
+PlayheadX:scaledValue -> PlayheadPoint:x;
+PlayheadPoint:point -> PlayheadLayer:center;
+
+TitleLayer:layer -> MakeLayerList:1;
+TimecodeLayer:layer -> MakeLayerList:2;
+InfoLayer:layer -> MakeLayerList:3;
+BeatLayer:layer -> MakeLayerList:4;
+WaveformLayer:layer -> MakeLayerList:5;
+PlayheadLayer:layer -> MakeLayerList:6;
+MakeLayerList:list -> RenderLayersToWindow:layers;
+}
